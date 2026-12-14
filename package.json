@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "npm run dev --workspace backend & npm run dev --workspace frontend",
+    "dev": "concurrently -n api,web -c blue,green npm:dev:api npm:dev:web",
     "build": "npm run build --workspaces",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -20,13 +20,16 @@
     "test": "npm run test --workspaces --if-present",
     "evals": "tsx evals/run.ts",
     "db:reset": "npm run db:reset --workspace backend",
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev:api": "npm run dev --workspace backend",
+    "dev:web": "npm run dev --workspace frontend"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
     "@commitlint/config-conventional": "^19.8.1",
     "@eslint/js": "^9.30.0",
     "@types/node": "^22.15.0",
+    "concurrently": "^9.2.5",
     "eslint": "^9.30.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.2.0",
