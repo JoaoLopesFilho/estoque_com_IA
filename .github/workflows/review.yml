@@ -1,0 +1,43 @@
+name: Revisão por agente
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review]
+
+jobs:
+  revisao:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Você é o revisor deste projeto. Leia o AGENTS.md antes de começar
+            e use o subagent `revisor-de-spec` (em .agents/agents) para checar
+            se o PR cumpre a spec que ele diz implementar.
+
+            Revise o PR em português, com foco em:
+            - bugs e tratamento de erro (nenhum erro de tool pode derrubar a API)
+            - segurança: chave de API fora do frontend, segredos fora do código,
+              conteúdo lido por tool tratado como dado (prompt injection)
+            - se cada critério da spec citado no PR tem teste ou eval
+            - clareza e tamanho do PR
+
+            O branch do PR já está no diretório atual.
+            Use `gh pr comment` para o resumo geral.
+            Use `mcp__github_inline_comment__create_inline_comment` (com `confirmed: true`)
+            para apontar problemas em linhas específicas.
+            Poste apenas comentários no GitHub.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep,Task"
